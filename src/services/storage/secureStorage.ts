@@ -18,6 +18,7 @@ import {
   STORAGE_KEY_AUTH_SELECTION_PREFIX,
 } from '@/utils/constants';
 import { detectApiBaseFromLocation, normalizeApiBase } from '@/utils/connection';
+import { optionalLocalStorage } from './optionalLocalStorage';
 
 interface StorageOptions {
   /**
@@ -28,7 +29,11 @@ interface StorageOptions {
   encrypt?: boolean;
 }
 
-class ObfuscatedStorageService {
+type StorageAccess = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+export class ObfuscatedStorageService {
+  constructor(private readonly getStorage: () => StorageAccess = () => localStorage) {}
+
   /**
    * 存储数据
    */
@@ -43,7 +48,7 @@ class ObfuscatedStorageService {
     const stringValue = JSON.stringify(value);
     const storedValue = obfuscate ? obfuscateData(stringValue) : stringValue;
 
-    localStorage.setItem(key, storedValue);
+    this.getStorage().setItem(key, storedValue);
   }
 
   /**
@@ -52,7 +57,7 @@ class ObfuscatedStorageService {
   getItem<T = unknown>(key: string, options: StorageOptions = {}): T | null {
     const obfuscate = options.obfuscate ?? options.encrypt ?? true;
 
-    const raw = localStorage.getItem(key);
+    const raw = this.getStorage().getItem(key);
     if (raw === null) return null;
 
     try {
@@ -80,11 +85,12 @@ class ObfuscatedStorageService {
    * 删除数据
    */
   removeItem(key: string): void {
-    localStorage.removeItem(key);
+    this.getStorage().removeItem(key);
   }
 }
 
 export const obfuscatedStorage = new ObfuscatedStorageService();
+const scopedAuthStorage = new ObfuscatedStorageService(() => optionalLocalStorage);
 
 interface PersistedAuthEnvelope {
   state?: {
@@ -94,8 +100,7 @@ interface PersistedAuthEnvelope {
   [key: string]: unknown;
 }
 
-const normalizedStorageScope = (apiBase: string) =>
-  encodeURIComponent(normalizeApiBase(apiBase));
+const normalizedStorageScope = (apiBase: string) => encodeURIComponent(normalizeApiBase(apiBase));
 
 export const getScopedAuthStorageKey = (panelBase: string, apiBase: string): string =>
   `${STORAGE_KEY_AUTH_SCOPE_PREFIX}${normalizedStorageScope(panelBase)}:${normalizedStorageScope(apiBase)}`;
@@ -142,69 +147,69 @@ export const createScopedAuthStorage = (
 ) => ({
   getItem: (name: string): string | null => {
     // Retire pre-v2 credentials without decoding them, while retaining panel isolation.
-    localStorage.removeItem('managementKey');
+    optionalLocalStorage.removeItem('managementKey');
     const panelBase = normalizeApiBase(detectPanelBase());
     const selectionKey = getAuthSelectionStorageKey(panelBase);
-    const selectedBase = obfuscatedStorage.getItem<string>(selectionKey);
+    const selectedBase = scopedAuthStorage.getItem<string>(selectionKey);
     const selectedKey = selectedBase ? getScopedAuthStorageKey(panelBase, selectedBase) : null;
-    const selectedRaw = selectedKey ? localStorage.getItem(selectedKey) : null;
+    const selectedRaw = selectedKey ? optionalLocalStorage.getItem(selectedKey) : null;
     if (selectedKey && selectedRaw && !isCurrentObfuscated(selectedRaw)) {
-      localStorage.removeItem(selectedKey);
-      localStorage.removeItem(getAuthLoginStateStorageKey(panelBase));
+      optionalLocalStorage.removeItem(selectedKey);
+      optionalLocalStorage.removeItem(getAuthLoginStateStorageKey(panelBase));
     }
     const selectedEnvelope =
       selectedKey && selectedRaw && isCurrentObfuscated(selectedRaw)
-        ? obfuscatedStorage.getItem<PersistedAuthEnvelope>(selectedKey)
+        ? scopedAuthStorage.getItem<PersistedAuthEnvelope>(selectedKey)
         : null;
     if (selectedEnvelope) return JSON.stringify(selectedEnvelope);
 
-    const legacyRaw = localStorage.getItem(name);
+    const legacyRaw = optionalLocalStorage.getItem(name);
     if (!legacyRaw || !isCurrentObfuscated(legacyRaw)) {
-      localStorage.removeItem(name);
-      localStorage.removeItem('isLoggedIn');
+      optionalLocalStorage.removeItem(name);
+      optionalLocalStorage.removeItem('isLoggedIn');
       return null;
     }
-    const legacy = obfuscatedStorage.getItem<PersistedAuthEnvelope>(name);
+    const legacy = scopedAuthStorage.getItem<PersistedAuthEnvelope>(name);
     const migrated = legacy ? migrateLegacyAuthEnvelope(legacy, panelBase) : null;
     if (!migrated) return null;
 
     const migratedBase = readEnvelopeApiBase(migrated);
-    obfuscatedStorage.setItem(getScopedAuthStorageKey(panelBase, migratedBase), migrated);
-    obfuscatedStorage.setItem(selectionKey, migratedBase);
-    if (localStorage.getItem('isLoggedIn') === 'true') {
-      localStorage.setItem(getAuthLoginStateStorageKey(panelBase), 'true');
-      localStorage.removeItem('isLoggedIn');
+    scopedAuthStorage.setItem(getScopedAuthStorageKey(panelBase, migratedBase), migrated);
+    scopedAuthStorage.setItem(selectionKey, migratedBase);
+    if (optionalLocalStorage.getItem('isLoggedIn') === 'true') {
+      optionalLocalStorage.setItem(getAuthLoginStateStorageKey(panelBase), 'true');
+      optionalLocalStorage.removeItem('isLoggedIn');
     }
-    obfuscatedStorage.removeItem(name);
+    scopedAuthStorage.removeItem(name);
     return JSON.stringify(migrated);
   },
   setItem: (_name: string, value: string): void => {
     const panelBase = normalizeApiBase(detectPanelBase());
     const selectionKey = getAuthSelectionStorageKey(panelBase);
-    const previousBase = obfuscatedStorage.getItem<string>(selectionKey);
+    const previousBase = scopedAuthStorage.getItem<string>(selectionKey);
     const envelope = JSON.parse(value) as PersistedAuthEnvelope;
     const apiBase = readEnvelopeApiBase(envelope);
 
     if (!apiBase) {
       if (previousBase) {
-        obfuscatedStorage.removeItem(getScopedAuthStorageKey(panelBase, previousBase));
+        scopedAuthStorage.removeItem(getScopedAuthStorageKey(panelBase, previousBase));
       }
-      obfuscatedStorage.removeItem(selectionKey);
+      scopedAuthStorage.removeItem(selectionKey);
       return;
     }
 
-    obfuscatedStorage.setItem(getScopedAuthStorageKey(panelBase, apiBase), envelope);
-    obfuscatedStorage.setItem(selectionKey, apiBase);
+    scopedAuthStorage.setItem(getScopedAuthStorageKey(panelBase, apiBase), envelope);
+    scopedAuthStorage.setItem(selectionKey, apiBase);
   },
   removeItem: (name: string): void => {
     const panelBase = normalizeApiBase(detectPanelBase());
     const selectionKey = getAuthSelectionStorageKey(panelBase);
-    const selectedBase = obfuscatedStorage.getItem<string>(selectionKey);
+    const selectedBase = scopedAuthStorage.getItem<string>(selectionKey);
     if (selectedBase) {
-      obfuscatedStorage.removeItem(getScopedAuthStorageKey(panelBase, selectedBase));
+      scopedAuthStorage.removeItem(getScopedAuthStorageKey(panelBase, selectedBase));
     }
-    obfuscatedStorage.removeItem(selectionKey);
-    obfuscatedStorage.removeItem(name || STORAGE_KEY_AUTH);
+    scopedAuthStorage.removeItem(selectionKey);
+    scopedAuthStorage.removeItem(name || STORAGE_KEY_AUTH);
   },
 });
 
@@ -223,17 +228,29 @@ const LEGACY_AUTH_STORAGE_KEYS = [
 ] as const;
 
 export const clearAllAuthStorage = (): void => {
-  if (typeof localStorage === 'undefined') return;
+  let storage: Storage | undefined;
+  try {
+    storage = typeof localStorage === 'undefined' ? undefined : localStorage;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'SecurityError') return;
+    throw error;
+  }
+  if (!storage) return;
 
-  const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)).filter(
-    (key): key is string => Boolean(key)
-  );
-  for (const key of keys) {
-    if (
-      LEGACY_AUTH_STORAGE_KEYS.includes(key as (typeof LEGACY_AUTH_STORAGE_KEYS)[number]) ||
-      AUTH_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))
-    ) {
-      localStorage.removeItem(key);
+  try {
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter(
+      (key): key is string => Boolean(key)
+    );
+    for (const key of keys) {
+      if (
+        LEGACY_AUTH_STORAGE_KEYS.includes(key as (typeof LEGACY_AUTH_STORAGE_KEYS)[number]) ||
+        AUTH_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))
+      ) {
+        storage.removeItem(key);
+      }
     }
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'SecurityError') return;
+    throw error;
   }
 };
