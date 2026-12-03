@@ -19,6 +19,7 @@ import type { AuthFileItem, ResolvedTheme, ThemeColors } from '@/types';
 import { normalizeOAuthProviderKey } from '@/utils/providerKeys';
 import { parseTimestamp } from '@/utils/timestamp';
 import { TYPE_COLORS } from '@/utils/quota';
+import { fileNeedsRecoverySignIn } from './recoveryValue';
 
 export type { ResolvedTheme, ThemeColors, TypeColorSet } from '@/types';
 export type AuthFileModelItem = {
@@ -163,7 +164,12 @@ export const hasAuthFileStatusWarning = (file: AuthFileItem): boolean => {
 export const isProblemAuthFile = (file: AuthFileItem): boolean => {
   const status = typeof file.status === 'string' ? file.status.trim().toLowerCase() : '';
   if (file.disabled === true || status === 'disabled') return false;
-  return file.unavailable === true || status === 'error' || hasAuthFileStatusWarning(file);
+  return (
+    fileNeedsRecoverySignIn(file) ||
+    file.unavailable === true ||
+    status === 'error' ||
+    hasAuthFileStatusWarning(file)
+  );
 };
 
 export const getTypeLabel = (t: TFunction, type: string): string => {

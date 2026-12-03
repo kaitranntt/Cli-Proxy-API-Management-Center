@@ -54,15 +54,9 @@ describe('auth storage isolation', () => {
     expect(tenantA.getItem(STORAGE_KEY_AUTH)).not.toContain('key-b');
     expect(tenantB.getItem(STORAGE_KEY_AUTH)).toContain('key-b');
     expect(
-      getScopedAuthStorageKey(
-        'https://example.test/tenant-a',
-        'https://example.test/backend'
-      )
+      getScopedAuthStorageKey('https://example.test/tenant-a', 'https://example.test/backend')
     ).not.toBe(
-      getScopedAuthStorageKey(
-        'https://example.test/tenant-b',
-        'https://example.test/backend'
-      )
+      getScopedAuthStorageKey('https://example.test/tenant-b', 'https://example.test/backend')
     );
     expect(getAuthLoginStateStorageKey('https://example.test/tenant-a')).not.toBe(
       getAuthLoginStateStorageKey('https://example.test/tenant-b')
@@ -82,8 +76,12 @@ describe('auth storage isolation', () => {
     expect(restored).toBeNull();
     expect(obfuscatedStorage.getItem(STORAGE_KEY_AUTH)).not.toBeNull();
     expect(localStorage.getItem('isLoggedIn')).toBe('true');
-    expect(localStorage.getItem(getAuthLoginStateStorageKey('https://example.test/proxy'))).toBeNull();
-    expect(obfuscatedStorage.getItem(getAuthSelectionStorageKey('https://example.test/proxy'))).toBeNull();
+    expect(
+      localStorage.getItem(getAuthLoginStateStorageKey('https://example.test/proxy'))
+    ).toBeNull();
+    expect(
+      obfuscatedStorage.getItem(getAuthSelectionStorageKey('https://example.test/proxy'))
+    ).toBeNull();
   });
 
   test('migrates legacy credentials only when the normalized panel identity is exact', () => {
@@ -106,12 +104,11 @@ describe('auth storage isolation', () => {
   });
 
   test('does not auto-use an unrelated legacy tenant or origin', () => {
-    expect(resolveLegacyAuthApiBase('https://example.test', 'https://example.test/proxy')).toBeNull();
     expect(
-      resolveLegacyAuthApiBase(
-        'https://example.test/tenant-a',
-        'https://example.test/tenant-b'
-      )
+      resolveLegacyAuthApiBase('https://example.test', 'https://example.test/proxy')
+    ).toBeNull();
+    expect(
+      resolveLegacyAuthApiBase('https://example.test/tenant-a', 'https://example.test/tenant-b')
     ).toBeNull();
     expect(
       resolveLegacyAuthApiBase('https://other.test', 'https://example.test/tenant-b')
@@ -181,5 +178,48 @@ describe('auth storage isolation', () => {
     expect(localStorage.getItem('apiUrl')).toBeNull();
     expect(localStorage.getItem('managementKey')).toBeNull();
     expect(localStorage.getItem('unrelated-setting')).toBe('keep-me');
+  });
+
+  test('ignores DOMException SecurityError when browser denies storage while rethrowing unexpected errors', () => {
+    const deny = () => {
+      throw new DOMException('Storage denied', 'SecurityError');
+    };
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: deny });
+    const scoped = createScopedAuthStorage(() => 'https://example.test/tenant-a');
+
+    expect(scoped.getItem(STORAGE_KEY_AUTH)).toBeNull();
+    expect(() =>
+      scoped.setItem(STORAGE_KEY_AUTH, envelope('https://example.test/tenant-a', 'k'))
+    ).not.toThrow();
+    expect(() => scoped.removeItem(STORAGE_KEY_AUTH)).not.toThrow();
+    expect(() => clearAllAuthStorage()).not.toThrow();
+
+    const deniedMethods: Storage = {
+      get length() {
+        return deny();
+      },
+      clear: deny,
+      getItem: deny,
+      key: deny,
+      removeItem: deny,
+      setItem: deny,
+    };
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: deniedMethods });
+    expect(scoped.getItem(STORAGE_KEY_AUTH)).toBeNull();
+    expect(() =>
+      scoped.setItem(STORAGE_KEY_AUTH, envelope('https://example.test/tenant-a', 'k'))
+    ).not.toThrow();
+    expect(() => scoped.removeItem(STORAGE_KEY_AUTH)).not.toThrow();
+    expect(() => clearAllAuthStorage()).not.toThrow();
+
+    const unexpected = new TypeError('unexpected storage error');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() {
+        throw unexpected;
+      },
+    });
+    expect(() => scoped.getItem(STORAGE_KEY_AUTH)).toThrow(unexpected);
+    expect(() => clearAllAuthStorage()).toThrow(unexpected);
   });
 });
