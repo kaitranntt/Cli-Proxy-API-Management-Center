@@ -12,6 +12,7 @@ export type BuiltInOAuthProvider =
   | 'codex'
   | 'anthropic'
   | 'antigravity'
+  | 'google-ultra'
   | 'kimi'
   | 'kimi-ai'
   | 'qoder'
@@ -37,7 +38,15 @@ export interface OAuthCancelResponse {
   cancelled: boolean;
 }
 
-const WEBUI_SUPPORTED = new Set<string>(['codex', 'claude', 'antigravity', 'devin', 'qoder', 'xai']);
+const WEBUI_SUPPORTED = new Set<string>([
+  'codex',
+  'claude',
+  'antigravity',
+  'google-ultra',
+  'qoder',
+  'xai',
+  'devin',
+]);
 
 const normalizeProviderForManagementPath = (provider: string): string => {
   const key = normalizeManagementOAuthProviderKey(provider);

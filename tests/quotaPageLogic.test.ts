@@ -81,6 +81,7 @@ describe('buildTabCounts', () => {
       xai: 1,
       kimi: 1,
       devin: 0,
+      'google-ultra': 0,
       copilot: 0,
       meta: 0,
       qoder: 0,
