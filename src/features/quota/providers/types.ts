@@ -14,6 +14,7 @@ import type {
   DevinQuotaState,
   KimiQuotaState,
   CopilotQuotaState,
+  GoogleUltraQuotaState,
   MetaQuotaState,
   QoderQuotaState,
   PluginQuotaState,
@@ -30,6 +31,7 @@ export type QuotaProviderType =
   | 'kimi'
   | 'copilot'
   | 'meta'
+  | 'google-ultra'
   | 'qoder'
   | 'plugin'
   | 'xai';
@@ -42,6 +44,7 @@ export interface QuotaStore {
   devinQuota: Record<string, DevinQuotaState>;
   kimiQuota: Record<string, KimiQuotaState>;
   copilotQuota: Record<string, CopilotQuotaState>;
+  googleUltraQuota: Record<string, GoogleUltraQuotaState>;
   metaQuota: Record<string, MetaQuotaState>;
   qoderQuota: Record<string, QoderQuotaState>;
   pluginQuota: Record<string, PluginQuotaState>;
@@ -52,6 +55,7 @@ export interface QuotaStore {
   setDevinQuota: (updater: QuotaUpdater<Record<string, DevinQuotaState>>) => void;
   setKimiQuota: (updater: QuotaUpdater<Record<string, KimiQuotaState>>) => void;
   setCopilotQuota: (updater: QuotaUpdater<Record<string, CopilotQuotaState>>) => void;
+  setGoogleUltraQuota: (updater: QuotaUpdater<Record<string, GoogleUltraQuotaState>>) => void;
   setMetaQuota: (updater: QuotaUpdater<Record<string, MetaQuotaState>>) => void;
   setQoderQuota: (updater: QuotaUpdater<Record<string, QoderQuotaState>>) => void;
   setPluginQuota: (updater: QuotaUpdater<Record<string, PluginQuotaState>>) => void;

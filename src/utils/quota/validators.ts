@@ -50,6 +50,7 @@ export const BUILT_IN_QUOTA_PROVIDERS: ReadonlySet<string> = new Set([
   'kimi',
   'copilot',
   'meta',
+  'google-ultra',
   'qoder',
   'xai',
 ]);
