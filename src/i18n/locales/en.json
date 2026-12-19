@@ -120,7 +120,7 @@
     "plugins": "Plugins",
     "config_management": "Config Panel",
     "logs": "Logs Viewer",
-    "system_info": "Management Center Info",
+    "system_info": "System Information",
     "usage_statistics": "Usage Statistics"
   },
   "nav_groups": {
@@ -485,6 +485,7 @@
     "fetch_all": "Fetch All"
   },
   "google_ultra_quota": {
+    "monthly": "Shared monthly quota",
     "empty_title": "No Google(SIWG) OAuth Files",
     "empty_desc": "Log in with Google(SIWG) OAuth to view quota.",
     "idle": "Check quota",
@@ -2029,8 +2030,12 @@
     "models_catalog_refresh_hint": "Update the shared model catalog to get the latest model information.",
     "models_catalog_refresh_success": "Model catalog updated.",
     "models_catalog_refresh_failed": "Model catalog update failed",
-    "title": "Management Center Info",
+    "title": "System Information",
     "about_title": "CLI Proxy API Management Center",
+    "models_search": "Search models or aliases",
+    "models_no_matches": "No matching models",
+    "other_models": "Other",
+    "copy_value": "Copy {{value}}",
     "models_title": "Available Models",
     "models_desc": "Click “Refresh list” to see the latest available models. If a new model is missing, try “Update model catalog”.",
     "models_loading": "Loading available models...",
@@ -2272,6 +2277,7 @@
     },
     "providerNames": {
       "aiCodeMirror": "AIcodemirror",
+      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
