@@ -120,7 +120,7 @@
     "plugins": "Plugin",
     "config_management": "Bảng cấu hình",
     "logs": "Trình xem Log",
-    "system_info": "Thông tin Trung tâm Quản lý",
+    "system_info": "Thông tin hệ thống",
     "usage_statistics": "Thống kê sử dụng"
   },
   "nav_groups": {
@@ -485,6 +485,7 @@
     "fetch_all": "Lấy tất cả"
   },
   "google_ultra_quota": {
+    "monthly": "Hạn mức chung hằng tháng",
     "empty_title": "Không có File OAuth Google(SIWG)",
     "empty_desc": "Đăng nhập bằng Google(SIWG) OAuth để xem quota.",
     "idle": "Kiểm tra quota",
@@ -1974,8 +1975,12 @@
     "models_catalog_refresh_hint": "Cập nhật danh mục mô hình dùng chung cho mọi người để lấy thông tin mô hình mới nhất.",
     "models_catalog_refresh_success": "Đã cập nhật danh mục mô hình.",
     "models_catalog_refresh_failed": "Cập nhật danh mục mô hình thất bại",
-    "title": "Thông tin Trung tâm Quản lý",
+    "title": "Thông tin hệ thống",
     "about_title": "Trung tâm Quản lý CLI Proxy API",
+    "models_search": "Tìm mô hình hoặc bí danh",
+    "models_no_matches": "Không có mô hình phù hợp",
+    "other_models": "Khác",
+    "copy_value": "Sao chép {{value}}",
     "models_title": "Model khả dụng",
     "models_desc": "Nhấn “Làm mới danh sách” để xem các mô hình khả dụng mới nhất. Nếu thiếu mô hình mới, hãy thử “Cập nhật danh mục mô hình”.",
     "models_loading": "Đang tải model khả dụng...",
@@ -2115,6 +2120,7 @@
     },
     "providerNames": {
       "aiCodeMirror": "AIcodemirror",
+      "modelGo": "ModelGo",
       "gemini": "Gemini",
       "interactions": "Interactions API",
       "codex": "Codex",
@@ -2173,7 +2179,8 @@
         "aiCodeMirrorGlobal": "Tuyến toàn cầu được bảo vệ cao",
         "aiCodeMirrorDomestic": "Tuyến tối ưu cho Trung Quốc đại lục",
         "standard": "URL chuẩn",
-        "direct": "URL trực tiếp",
+        "apikeyFunGlobal": "Tăng tốc toàn cầu",
+        "apikeyFunMainland": "Tối ưu cho Trung Quốc đại lục",
         "domestic": "Tuyến Trung Quốc đại lục",
         "overseas": "Tuyến nước ngoài",
         "mainlandChina": "Trung Quốc đại lục (khuyến nghị)",

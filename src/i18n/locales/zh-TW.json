@@ -656,6 +656,7 @@
     "remaining": "剩餘 {{percent}}%"
   },
   "google_ultra_quota": {
+    "monthly": "每月共用額度",
     "empty_title": "暫無 Google(SIWG) OAuth 驗證",
     "empty_desc": "使用 Google(SIWG) OAuth 登入後即可查看配額。",
     "idle": "查詢配額",
@@ -2024,6 +2025,10 @@
     "models_catalog_refresh_failed": "模型目錄更新失敗",
     "title": "系統資訊",
     "about_title": "CLI Proxy API Management Center",
+    "models_search": "搜尋模型或別名",
+    "models_no_matches": "沒有符合的模型",
+    "other_models": "其他",
+    "copy_value": "複製 {{value}}",
     "models_title": "可用模型清單",
     "models_desc": "缺新模型時，先更新模型目錄，再重新整理清單。",
     "models_loading": "正在載入可用模型…",
@@ -2263,6 +2268,7 @@
     },
     "providerNames": {
       "aiCodeMirror": "AIcodemirror",
+      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2321,7 +2327,8 @@
         "aiCodeMirrorGlobal": "全球高保線路",
         "aiCodeMirrorDomestic": "國內優化線路",
         "standard": "普通 URL",
-        "direct": "專線直連 URL",
+        "apikeyFunGlobal": "全球加速",
+        "apikeyFunMainland": "中國大陸最佳化",
         "domestic": "中國大陸線路",
         "overseas": "海外線路",
         "mainlandChina": "中國大陸（推薦）",
